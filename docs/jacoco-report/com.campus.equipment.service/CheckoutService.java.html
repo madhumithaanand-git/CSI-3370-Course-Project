@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CheckoutService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Campus Equipment Reservation and Checkout System</a> &gt; <a href="index.source.html" class="el_package">com.campus.equipment.service</a> &gt; <span class="el_source">CheckoutService.java</span></div><h1>CheckoutService.java</h1><pre class="source lang-java linenums">package com.campus.equipment.service;
+
+import com.campus.equipment.config.RoleLimitConfig;
+import com.campus.equipment.exception.InvalidOperationException;
+import com.campus.equipment.exception.ResourceNotFoundException;
+import com.campus.equipment.exception.UnauthorizedActionException;
+import com.campus.equipment.model.Checkout;
+import com.campus.equipment.model.Equipment;
+import com.campus.equipment.model.EquipmentStatus;
+import com.campus.equipment.model.Reservation;
+import com.campus.equipment.model.Role;
+import com.campus.equipment.model.User;
+import com.campus.equipment.repository.ICheckoutRepository;
+import com.campus.equipment.repository.IEquipmentRepository;
+import com.campus.equipment.repository.IReservationRepository;
+import com.campus.equipment.repository.IUserRepository;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
+
+@Service
+public class CheckoutService {
+
+    private final ICheckoutRepository checkoutRepository;
+    private final IEquipmentRepository equipmentRepository;
+    private final IUserRepository userRepository;
+    private final IReservationRepository reservationRepository;
+    private final INotificationService notificationService;
+    private final RoleLimitConfig roleLimitConfig;
+
+    public CheckoutService(
+            ICheckoutRepository checkoutRepository,
+            IEquipmentRepository equipmentRepository,
+            IUserRepository userRepository,
+            IReservationRepository reservationRepository,
+            INotificationService notificationService,
+<span class="fc" id="L39">            RoleLimitConfig roleLimitConfig) {</span>
+<span class="fc" id="L40">        this.checkoutRepository = checkoutRepository;</span>
+<span class="fc" id="L41">        this.equipmentRepository = equipmentRepository;</span>
+<span class="fc" id="L42">        this.userRepository = userRepository;</span>
+<span class="fc" id="L43">        this.reservationRepository = reservationRepository;</span>
+<span class="fc" id="L44">        this.notificationService = notificationService;</span>
+<span class="fc" id="L45">        this.roleLimitConfig = roleLimitConfig;</span>
+<span class="fc" id="L46">    }</span>
+
+    public Checkout checkoutEquipment(Long staffId, Long userId, Long equipmentId) {
+<span class="fc" id="L49">        verifyStaff(staffId);</span>
+
+<span class="fc" id="L51">        User user = userRepository.findById(userId)</span>
+<span class="fc" id="L52">                .orElseThrow(() -&gt; new ResourceNotFoundException(&quot;User not found with ID: &quot; + userId));</span>
+<span class="fc" id="L53">        Equipment equipment = equipmentRepository.findById(equipmentId)</span>
+<span class="fc" id="L54">                .orElseThrow(() -&gt; new ResourceNotFoundException(&quot;Equipment not found with ID: &quot; + equipmentId));</span>
+
+<span class="fc" id="L56">        Optional&lt;Reservation&gt; activeReservation = reservationRepository.findActiveByEquipment(equipmentId);</span>
+
+<span class="fc bfc" id="L58" title="All 2 branches covered.">        if (equipment.getStatus() == EquipmentStatus.RESERVED</span>
+<span class="pc bpc" id="L59" title="1 of 2 branches missed.">                &amp;&amp; activeReservation.isPresent()</span>
+<span class="pc bpc" id="L60" title="1 of 2 branches missed.">                &amp;&amp; activeReservation.get().getUser() != null</span>
+<span class="fc bfc" id="L61" title="All 2 branches covered.">                &amp;&amp; activeReservation.get().getUser().getId().equals(userId)) {</span>
+<span class="fc" id="L62">            Reservation reservation = activeReservation.get();</span>
+<span class="fc" id="L63">            reservation.complete();</span>
+<span class="fc" id="L64">            reservationRepository.save(reservation);</span>
+<span class="fc bfc" id="L65" title="All 2 branches covered.">        } else if (equipment.isAvailable()) {</span>
+<span class="fc" id="L66">            int activeCount = checkoutRepository.countActiveByUser(userId)</span>
+<span class="fc" id="L67">                    + reservationRepository.countActiveByUser(userId);</span>
+<span class="fc" id="L68">            int maxLimit = roleLimitConfig.getMaxActiveLimit(user.getRole());</span>
+
+<span class="fc bfc" id="L70" title="All 2 branches covered.">            if (activeCount &gt;= maxLimit) {</span>
+<span class="fc" id="L71">                throw new InvalidOperationException(</span>
+<span class="fc" id="L72">                        &quot;User &quot; + userId + &quot; has reached the maximum active limit of &quot; + maxLimit + &quot; for role &quot; + user.getRole() + &quot;.&quot;);</span>
+            }
+<span class="fc" id="L74">        } else {</span>
+<span class="fc" id="L75">            throw new InvalidOperationException(</span>
+<span class="fc" id="L76">                    &quot;Equipment &quot; + equipmentId + &quot; is not eligible for checkout (status: &quot; + equipment.getStatus() + &quot;).&quot;);</span>
+        }
+
+<span class="fc" id="L79">        LocalDate checkoutDate = LocalDate.now();</span>
+<span class="fc" id="L80">        LocalDate dueDate = calculateDueDate(equipment);</span>
+
+<span class="fc" id="L82">        equipment.setStatus(EquipmentStatus.CHECKED_OUT);</span>
+<span class="fc" id="L83">        equipmentRepository.save(equipment);</span>
+
+<span class="fc" id="L85">        Checkout checkout = new Checkout(null, user, equipment, checkoutDate, dueDate);</span>
+<span class="fc" id="L86">        Checkout saved = checkoutRepository.save(checkout);</span>
+
+<span class="fc" id="L88">        notificationService.sendNotification(</span>
+                user,
+<span class="fc" id="L90">                &quot;Checkout confirmed for &quot; + equipment.getName() + &quot; (ID: &quot; + equipment.getId() + &quot;). Due back by &quot; + dueDate + &quot;.&quot;);</span>
+
+<span class="fc" id="L92">        return saved;</span>
+    }
+
+    public Checkout returnEquipment(Long staffId, Long checkoutId) {
+<span class="fc" id="L96">        verifyStaff(staffId);</span>
+
+<span class="fc" id="L98">        Checkout checkout = checkoutRepository.findById(checkoutId)</span>
+<span class="fc" id="L99">                .orElseThrow(() -&gt; new ResourceNotFoundException(&quot;Checkout not found with ID: &quot; + checkoutId));</span>
+
+<span class="fc bfc" id="L101" title="All 2 branches covered.">        if (!checkout.isActive()) {</span>
+<span class="fc" id="L102">            throw new InvalidOperationException(&quot;Checkout &quot; + checkoutId + &quot; has already been returned.&quot;);</span>
+        }
+
+<span class="fc" id="L105">        checkout.markReturned();</span>
+<span class="fc" id="L106">        Checkout saved = checkoutRepository.save(checkout);</span>
+
+<span class="fc" id="L108">        Equipment equipment = checkout.getEquipment();</span>
+<span class="fc" id="L109">        equipment.setStatus(EquipmentStatus.AVAILABLE);</span>
+<span class="fc" id="L110">        equipmentRepository.save(equipment);</span>
+
+<span class="fc" id="L112">        return saved;</span>
+    }
+
+    public List&lt;Checkout&gt; getUserCheckouts(Long userId) {
+<span class="fc" id="L116">        userRepository.findById(userId)</span>
+<span class="fc" id="L117">                .orElseThrow(() -&gt; new ResourceNotFoundException(&quot;User not found with ID: &quot; + userId));</span>
+<span class="fc" id="L118">        return checkoutRepository.findActiveByUser(userId);</span>
+    }
+
+    private LocalDate calculateDueDate(Equipment equipment) {
+<span class="pc bpc" id="L122" title="1 of 2 branches missed.">        String type = equipment.getType() != null ? equipment.getType().trim().toUpperCase() : &quot;&quot;;</span>
+        int days;
+<span class="pc bpc" id="L124" title="1 of 4 branches missed.">        if (&quot;CAMERA&quot;.equals(type) || &quot;PROJECTOR&quot;.equals(type)) {</span>
+<span class="fc" id="L125">            days = 3;</span>
+<span class="fc bfc" id="L126" title="All 2 branches covered.">        } else if (&quot;LAPTOP&quot;.equals(type)) {</span>
+<span class="fc" id="L127">            days = 14;</span>
+        } else {
+<span class="fc" id="L129">            days = 7;</span>
+        }
+<span class="fc" id="L131">        return LocalDate.now().plusDays(days);</span>
+    }
+
+    private void verifyStaff(Long staffId) {
+<span class="fc" id="L135">        User staff = userRepository.findById(staffId).orElse(null);</span>
+<span class="fc bfc" id="L136" title="All 4 branches covered.">        if (staff == null || staff.getRole() != Role.STAFF) {</span>
+<span class="fc" id="L137">            throw new UnauthorizedActionException(&quot;Only authorized staff members can process checkouts and returns.&quot;);</span>
+        }
+<span class="fc" id="L139">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

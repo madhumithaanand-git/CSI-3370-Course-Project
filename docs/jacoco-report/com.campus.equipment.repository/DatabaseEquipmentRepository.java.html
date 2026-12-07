@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>DatabaseEquipmentRepository.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Campus Equipment Reservation and Checkout System</a> &gt; <a href="index.source.html" class="el_package">com.campus.equipment.repository</a> &gt; <span class="el_source">DatabaseEquipmentRepository.java</span></div><h1>DatabaseEquipmentRepository.java</h1><pre class="source lang-java linenums">package com.campus.equipment.repository;
+
+import com.campus.equipment.model.Equipment;
+import com.campus.equipment.model.EquipmentStatus;
+import org.springframework.stereotype.Repository;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicLong;
+
+@Repository
+public class DatabaseEquipmentRepository implements IEquipmentRepository {
+
+<span class="nc" id="L17">    private final Map&lt;Long, Equipment&gt; equipmentStore = new ConcurrentHashMap&lt;&gt;();</span>
+<span class="nc" id="L18">    private final AtomicLong idGenerator = new AtomicLong(105L);</span>
+
+<span class="nc" id="L20">    public DatabaseEquipmentRepository() {</span>
+<span class="nc" id="L21">        equipmentStore.put(101L, new Equipment(101L, &quot;Canon EOS R50&quot;, &quot;CAMERA&quot;, EquipmentStatus.AVAILABLE));</span>
+<span class="nc" id="L22">        equipmentStore.put(102L, new Equipment(102L, &quot;Dell XPS 15&quot;, &quot;LAPTOP&quot;, EquipmentStatus.MAINTENANCE));</span>
+<span class="nc" id="L23">        equipmentStore.put(103L, new Equipment(103L, &quot;Epson PowerLite Projector&quot;, &quot;PROJECTOR&quot;, EquipmentStatus.AVAILABLE));</span>
+<span class="nc" id="L24">        equipmentStore.put(104L, new Equipment(104L, &quot;MacBook Pro 14&quot;, &quot;LAPTOP&quot;, EquipmentStatus.AVAILABLE));</span>
+<span class="nc" id="L25">    }</span>
+
+    @Override
+    public Optional&lt;Equipment&gt; findById(Long equipmentId) {
+<span class="nc bnc" id="L29" title="All 2 branches missed.">        if (equipmentId == null) {</span>
+<span class="nc" id="L30">            return Optional.empty();</span>
+        }
+<span class="nc" id="L32">        return Optional.ofNullable(equipmentStore.get(equipmentId));</span>
+    }
+
+    @Override
+    public List&lt;Equipment&gt; findAll() {
+<span class="nc" id="L37">        return new ArrayList&lt;&gt;(equipmentStore.values());</span>
+    }
+
+    @Override
+    public Equipment save(Equipment equipment) {
+<span class="nc bnc" id="L42" title="All 2 branches missed.">        if (equipment.getId() == null) {</span>
+<span class="nc" id="L43">            equipment.setId(idGenerator.getAndIncrement());</span>
+        }
+<span class="nc" id="L45">        equipmentStore.put(equipment.getId(), equipment);</span>
+<span class="nc" id="L46">        return equipment;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

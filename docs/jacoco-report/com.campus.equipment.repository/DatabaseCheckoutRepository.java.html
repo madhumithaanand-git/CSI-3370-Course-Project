@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>DatabaseCheckoutRepository.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Campus Equipment Reservation and Checkout System</a> &gt; <a href="index.source.html" class="el_package">com.campus.equipment.repository</a> &gt; <span class="el_source">DatabaseCheckoutRepository.java</span></div><h1>DatabaseCheckoutRepository.java</h1><pre class="source lang-java linenums">package com.campus.equipment.repository;
+
+import com.campus.equipment.model.Checkout;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicLong;
+
+@Repository
+<span class="nc" id="L13">public class DatabaseCheckoutRepository implements ICheckoutRepository {</span>
+
+<span class="nc" id="L15">    private final Map&lt;Long, Checkout&gt; checkouts = new ConcurrentHashMap&lt;&gt;();</span>
+<span class="nc" id="L16">    private final AtomicLong idGenerator = new AtomicLong(1L);</span>
+
+    @Override
+    public Optional&lt;Checkout&gt; findById(Long checkoutId) {
+<span class="nc bnc" id="L20" title="All 2 branches missed.">        if (checkoutId == null) {</span>
+<span class="nc" id="L21">            return Optional.empty();</span>
+        }
+<span class="nc" id="L23">        return Optional.ofNullable(checkouts.get(checkoutId));</span>
+    }
+
+    @Override
+    public List&lt;Checkout&gt; findActiveByUser(Long userId) {
+<span class="nc bnc" id="L28" title="All 2 branches missed.">        if (userId == null) {</span>
+<span class="nc" id="L29">            return List.of();</span>
+        }
+<span class="nc" id="L31">        return checkouts.values().stream()</span>
+<span class="nc bnc" id="L32" title="All 6 branches missed.">                .filter(c -&gt; c.isActive() &amp;&amp; c.getUser() != null &amp;&amp; userId.equals(c.getUser().getId()))</span>
+<span class="nc" id="L33">                .toList();</span>
+    }
+
+    @Override
+    public int countActiveByUser(Long userId) {
+<span class="nc" id="L38">        return findActiveByUser(userId).size();</span>
+    }
+
+    @Override
+    public Checkout save(Checkout checkout) {
+<span class="nc bnc" id="L43" title="All 2 branches missed.">        if (checkout.getId() == null) {</span>
+<span class="nc" id="L44">            checkout.setId(idGenerator.getAndIncrement());</span>
+        }
+<span class="nc" id="L46">        checkouts.put(checkout.getId(), checkout);</span>
+<span class="nc" id="L47">        return checkout;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

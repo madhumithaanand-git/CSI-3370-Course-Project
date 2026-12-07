@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ReservationService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Campus Equipment Reservation and Checkout System</a> &gt; <a href="index.source.html" class="el_package">com.campus.equipment.service</a> &gt; <span class="el_source">ReservationService.java</span></div><h1>ReservationService.java</h1><pre class="source lang-java linenums">package com.campus.equipment.service;
+
+import com.campus.equipment.config.RoleLimitConfig;
+import com.campus.equipment.exception.InvalidOperationException;
+import com.campus.equipment.exception.ResourceNotFoundException;
+import com.campus.equipment.exception.UnauthorizedActionException;
+import com.campus.equipment.model.Equipment;
+import com.campus.equipment.model.EquipmentStatus;
+import com.campus.equipment.model.Reservation;
+import com.campus.equipment.model.User;
+import com.campus.equipment.repository.ICheckoutRepository;
+import com.campus.equipment.repository.IEquipmentRepository;
+import com.campus.equipment.repository.IReservationRepository;
+import com.campus.equipment.repository.IUserRepository;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDate;
+import java.util.List;
+
+@Service
+public class ReservationService {
+
+    private final IReservationRepository reservationRepository;
+    private final IEquipmentRepository equipmentRepository;
+    private final IUserRepository userRepository;
+    private final ICheckoutRepository checkoutRepository;
+    private final INotificationService notificationService;
+    private final RoleLimitConfig roleLimitConfig;
+
+    public ReservationService(
+            IReservationRepository reservationRepository,
+            IEquipmentRepository equipmentRepository,
+            IUserRepository userRepository,
+            ICheckoutRepository checkoutRepository,
+            INotificationService notificationService,
+<span class="fc" id="L36">            RoleLimitConfig roleLimitConfig) {</span>
+<span class="fc" id="L37">        this.reservationRepository = reservationRepository;</span>
+<span class="fc" id="L38">        this.equipmentRepository = equipmentRepository;</span>
+<span class="fc" id="L39">        this.userRepository = userRepository;</span>
+<span class="fc" id="L40">        this.checkoutRepository = checkoutRepository;</span>
+<span class="fc" id="L41">        this.notificationService = notificationService;</span>
+<span class="fc" id="L42">        this.roleLimitConfig = roleLimitConfig;</span>
+<span class="fc" id="L43">    }</span>
+
+    public Reservation reserveEquipment(Long userId, Long equipmentId) {
+<span class="fc" id="L46">        User user = userRepository.findById(userId)</span>
+<span class="fc" id="L47">                .orElseThrow(() -&gt; new ResourceNotFoundException(&quot;User not found with ID: &quot; + userId));</span>
+<span class="fc" id="L48">        Equipment equipment = equipmentRepository.findById(equipmentId)</span>
+<span class="fc" id="L49">                .orElseThrow(() -&gt; new ResourceNotFoundException(&quot;Equipment not found with ID: &quot; + equipmentId));</span>
+
+<span class="fc bfc" id="L51" title="All 2 branches covered.">        if (!equipment.isAvailable()) {</span>
+<span class="fc" id="L52">            throw new InvalidOperationException(</span>
+<span class="fc" id="L53">                    &quot;Equipment &quot; + equipmentId + &quot; is currently unavailable for reservation (status: &quot; + equipment.getStatus() + &quot;).&quot;);</span>
+        }
+
+<span class="fc" id="L56">        int activeCount = checkoutRepository.countActiveByUser(userId)</span>
+<span class="fc" id="L57">                + reservationRepository.countActiveByUser(userId);</span>
+<span class="fc" id="L58">        int maxLimit = roleLimitConfig.getMaxActiveLimit(user.getRole());</span>
+
+<span class="fc bfc" id="L60" title="All 2 branches covered.">        if (activeCount &gt;= maxLimit) {</span>
+<span class="fc" id="L61">            throw new InvalidOperationException(</span>
+<span class="fc" id="L62">                    &quot;User &quot; + userId + &quot; has reached the maximum active limit of &quot; + maxLimit + &quot; for role &quot; + user.getRole() + &quot;.&quot;);</span>
+        }
+
+<span class="fc" id="L65">        equipment.setStatus(EquipmentStatus.RESERVED);</span>
+<span class="fc" id="L66">        equipmentRepository.save(equipment);</span>
+
+<span class="fc" id="L68">        Reservation reservation = new Reservation(null, user, equipment, LocalDate.now());</span>
+<span class="fc" id="L69">        Reservation saved = reservationRepository.save(reservation);</span>
+
+<span class="fc" id="L71">        notificationService.sendNotification(</span>
+                user,
+<span class="fc" id="L73">                &quot;Reservation confirmed for &quot; + equipment.getName() + &quot; (ID: &quot; + equipment.getId() + &quot;).&quot;);</span>
+
+<span class="fc" id="L75">        return saved;</span>
+    }
+
+    public void cancelReservation(Long userId, Long reservationId) {
+<span class="fc" id="L79">        Reservation reservation = reservationRepository.findById(reservationId)</span>
+<span class="fc" id="L80">                .orElseThrow(() -&gt; new ResourceNotFoundException(&quot;Reservation not found with ID: &quot; + reservationId));</span>
+
+<span class="pc bpc" id="L82" title="1 of 4 branches missed.">        if (reservation.getUser() == null || !reservation.getUser().getId().equals(userId)) {</span>
+<span class="fc" id="L83">            throw new UnauthorizedActionException(&quot;You can only cancel your own reservations.&quot;);</span>
+        }
+
+<span class="fc bfc" id="L86" title="All 2 branches covered.">        if (!reservation.isActive()) {</span>
+<span class="fc" id="L87">            throw new InvalidOperationException(&quot;Reservation &quot; + reservationId + &quot; is no longer active.&quot;);</span>
+        }
+
+<span class="fc" id="L90">        reservation.cancel();</span>
+<span class="fc" id="L91">        reservationRepository.save(reservation);</span>
+
+<span class="fc" id="L93">        Equipment equipment = reservation.getEquipment();</span>
+<span class="fc" id="L94">        equipment.setStatus(EquipmentStatus.AVAILABLE);</span>
+<span class="fc" id="L95">        equipmentRepository.save(equipment);</span>
+<span class="fc" id="L96">    }</span>
+
+    public Reservation getReservationById(Long reservationId) {
+<span class="fc" id="L99">        return reservationRepository.findById(reservationId)</span>
+<span class="fc" id="L100">                .orElseThrow(() -&gt; new ResourceNotFoundException(&quot;Reservation not found with ID: &quot; + reservationId));</span>
+    }
+
+    public List&lt;Reservation&gt; getUserReservations(Long userId) {
+<span class="fc" id="L104">        userRepository.findById(userId)</span>
+<span class="fc" id="L105">                .orElseThrow(() -&gt; new ResourceNotFoundException(&quot;User not found with ID: &quot; + userId));</span>
+<span class="fc" id="L106">        return reservationRepository.findActiveByUser(userId);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

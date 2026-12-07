@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>EquipmentService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Campus Equipment Reservation and Checkout System</a> &gt; <a href="index.source.html" class="el_package">com.campus.equipment.service</a> &gt; <span class="el_source">EquipmentService.java</span></div><h1>EquipmentService.java</h1><pre class="source lang-java linenums">package com.campus.equipment.service;
+
+import com.campus.equipment.exception.ResourceNotFoundException;
+import com.campus.equipment.exception.UnauthorizedActionException;
+import com.campus.equipment.model.Equipment;
+import com.campus.equipment.model.EquipmentStatus;
+import com.campus.equipment.model.Role;
+import com.campus.equipment.model.User;
+import com.campus.equipment.repository.IEquipmentRepository;
+import com.campus.equipment.repository.IUserRepository;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+public class EquipmentService {
+
+    private final IEquipmentRepository equipmentRepository;
+    private final IUserRepository userRepository;
+
+<span class="fc" id="L21">    public EquipmentService(IEquipmentRepository equipmentRepository, IUserRepository userRepository) {</span>
+<span class="fc" id="L22">        this.equipmentRepository = equipmentRepository;</span>
+<span class="fc" id="L23">        this.userRepository = userRepository;</span>
+<span class="fc" id="L24">    }</span>
+
+    public Equipment addEquipment(Long staffId, Equipment equipment) {
+<span class="fc" id="L27">        verifyStaff(staffId);</span>
+
+<span class="pc bpc" id="L29" title="1 of 6 branches missed.">        if (equipment == null || equipment.getName() == null || equipment.getName().isBlank()) {</span>
+<span class="fc" id="L30">            throw new IllegalArgumentException(&quot;Equipment name is required.&quot;);</span>
+        }
+<span class="pc bpc" id="L32" title="1 of 4 branches missed.">        if (equipment.getType() == null || equipment.getType().isBlank()) {</span>
+<span class="fc" id="L33">            throw new IllegalArgumentException(&quot;Equipment type is required.&quot;);</span>
+        }
+
+<span class="fc" id="L36">        equipment.setStatus(EquipmentStatus.AVAILABLE);</span>
+<span class="fc" id="L37">        return equipmentRepository.save(equipment);</span>
+    }
+
+    public Equipment updateEquipment(Long staffId, Long id, Equipment updated) {
+<span class="fc" id="L41">        verifyStaff(staffId);</span>
+
+<span class="fc bfc" id="L43" title="All 2 branches covered.">        if (updated == null) {</span>
+<span class="fc" id="L44">            throw new IllegalArgumentException(&quot;Updated equipment details are required.&quot;);</span>
+        }
+
+<span class="fc" id="L47">        Equipment existing = equipmentRepository.findById(id)</span>
+<span class="fc" id="L48">                .orElseThrow(() -&gt; new ResourceNotFoundException(&quot;Equipment not found with ID: &quot; + id));</span>
+
+<span class="fc" id="L50">        existing.updateDetails(updated.getName(), updated.getType());</span>
+<span class="pc bpc" id="L51" title="1 of 2 branches missed.">        if (updated.getStatus() != null) {</span>
+<span class="fc" id="L52">            existing.setStatus(updated.getStatus());</span>
+        }
+
+<span class="fc" id="L55">        return equipmentRepository.save(existing);</span>
+    }
+
+    public Equipment getEquipmentById(Long id) {
+<span class="fc" id="L59">        return equipmentRepository.findById(id)</span>
+<span class="fc" id="L60">                .orElseThrow(() -&gt; new ResourceNotFoundException(&quot;Equipment not found with ID: &quot; + id));</span>
+    }
+
+    public List&lt;Equipment&gt; searchEquipment(String type) {
+<span class="fc" id="L64">        List&lt;Equipment&gt; allEquipment = equipmentRepository.findAll();</span>
+<span class="pc bpc" id="L65" title="1 of 4 branches missed.">        if (type == null || type.isBlank()) {</span>
+<span class="fc" id="L66">            return allEquipment;</span>
+        }
+<span class="fc" id="L68">        String filter = type.trim();</span>
+<span class="fc" id="L69">        return allEquipment.stream()</span>
+<span class="pc bpc" id="L70" title="1 of 4 branches missed.">                .filter(e -&gt; e.getType() != null &amp;&amp; e.getType().equalsIgnoreCase(filter))</span>
+<span class="fc" id="L71">                .toList();</span>
+    }
+
+    public boolean isAvailable(Long id) {
+<span class="fc" id="L75">        return getEquipmentById(id).isAvailable();</span>
+    }
+
+    private void verifyStaff(Long staffId) {
+<span class="fc" id="L79">        User staff = userRepository.findById(staffId).orElse(null);</span>
+<span class="fc bfc" id="L80" title="All 4 branches covered.">        if (staff == null || staff.getRole() != Role.STAFF) {</span>
+<span class="fc" id="L81">            throw new UnauthorizedActionException(&quot;Only authorized staff members can manage equipment.&quot;);</span>
+        }
+<span class="fc" id="L83">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

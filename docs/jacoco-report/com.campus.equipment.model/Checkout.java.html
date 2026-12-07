@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Checkout.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Campus Equipment Reservation and Checkout System</a> &gt; <a href="index.source.html" class="el_package">com.campus.equipment.model</a> &gt; <span class="el_source">Checkout.java</span></div><h1>Checkout.java</h1><pre class="source lang-java linenums">package com.campus.equipment.model;
+
+import java.time.LocalDate;
+
+public class Checkout {
+
+    private Long id;
+    private User user;
+    private Equipment equipment;
+    private LocalDate checkoutDate;
+    private LocalDate dueDate;
+    private CheckoutStatus status;
+
+<span class="fc" id="L14">    public Checkout(Long id, User user, Equipment equipment, LocalDate checkoutDate, LocalDate dueDate) {</span>
+<span class="fc" id="L15">        this.id = id;</span>
+<span class="fc" id="L16">        this.user = user;</span>
+<span class="fc" id="L17">        this.equipment = equipment;</span>
+<span class="fc" id="L18">        this.checkoutDate = checkoutDate;</span>
+<span class="fc" id="L19">        this.dueDate = dueDate;</span>
+<span class="fc" id="L20">        this.status = CheckoutStatus.ACTIVE;</span>
+<span class="fc" id="L21">    }</span>
+
+    public Long getId() {
+<span class="fc" id="L24">        return id;</span>
+    }
+
+    public void setId(Long id) {
+<span class="fc" id="L28">        this.id = id;</span>
+<span class="fc" id="L29">    }</span>
+
+    public User getUser() {
+<span class="fc" id="L32">        return user;</span>
+    }
+
+    public Equipment getEquipment() {
+<span class="fc" id="L36">        return equipment;</span>
+    }
+
+    public LocalDate getCheckoutDate() {
+<span class="fc" id="L40">        return checkoutDate;</span>
+    }
+
+    public LocalDate getDueDate() {
+<span class="fc" id="L44">        return dueDate;</span>
+    }
+
+    public CheckoutStatus getStatus() {
+<span class="fc" id="L48">        return status;</span>
+    }
+
+    public boolean isActive() {
+<span class="fc bfc" id="L52" title="All 2 branches covered.">        return this.status == CheckoutStatus.ACTIVE;</span>
+    }
+
+    public void markReturned() {
+<span class="fc" id="L56">        this.status = CheckoutStatus.RETURNED;</span>
+<span class="fc" id="L57">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>
