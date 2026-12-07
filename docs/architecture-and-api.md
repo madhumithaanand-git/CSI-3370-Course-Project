@@ -4,7 +4,7 @@
 
 The system follows a layered architecture to separate HTTP handling, business logic, and data persistence. Each layer only talks to the layer directly below it, and business services depend on interfaces rather than concrete storage or notification implementations.
 
-![Layered Architecture](diagrams/architecture-diagram.png)
+![Layered Architecture](diagrams/architecture_diagram.png)
 
 ### Layer Responsibilities
 
@@ -90,10 +90,10 @@ All endpoints use consistent plural resource paths under `/api` and exchange JSO
 - **Filtering via query parameters:** `GET /api/equipment?type=CAMERA` returns filtered equipment while `GET /api/equipment` returns all equipment. Similarly, `GET /api/reservations?userId=1` and `GET /api/checkouts?userId=1` return a user's active activity (FR-2).
 - **Explicit return action:** `PUT /api/checkouts/{id}/return` models the return state transition clearly (`ACTIVE` → `RETURNED` and equipment status → `AVAILABLE`).
 - **Standard HTTP error codes:**
-  - `400 Bad Request` — missing or invalid input (e.g., blank equipment name).
-  - `403 Forbidden` — unauthorized role or attempting to cancel another user's reservation.
-  - `404 Not Found` — unknown user, equipment, reservation, or checkout ID.
-  - `409 Conflict` — business-rule violation (item unavailable, item in `MAINTENANCE`, reservation/checkout limit reached, or item already returned).
+  - `400 Bad Request`: missing or invalid input (e.g., blank equipment name).
+  - `403 Forbidden`: unauthorized role or attempting to cancel another user's reservation.
+  - `404 Not Found`: unknown user, equipment, reservation, or checkout ID.
+  - `409 Conflict`: business-rule violation (item unavailable, item in `MAINTENANCE`, reservation/checkout limit reached, or item already returned).
 
 ---
 
