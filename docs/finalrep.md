@@ -47,7 +47,7 @@ Our system was designed to support six non-functional requirements:
 
 The complete requirements, product backlog, user stories, acceptance criteria, and BDD scenarios are documented in [Requirements and BDD](requirements-and-bdd.md).
 
-## Technologies Used
+## 3. Technologies Used
 Technology | Purpose 
 ----------------------------------------------
 Java 21 | Programming Language 
