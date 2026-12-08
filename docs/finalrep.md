@@ -1,1 +1,46 @@
+# Campus Equipment Reservation and Checkout System - Michael, Alan, Madhumita, Maylad
+## CSI 3370 - Software Engineeering and Practice
+### Final Project Report - Fall 2026
 
+## 1. Project Overview
+
+The Campus Equipment Reservation and Checkout System was devoloped to make or simplify the the processs of reserving, borrowing, and returning college equipment. The system can allow students and faculty to search equipment, view equipment, and view their curreent reservations and active checkouts.
+
+Staff members in the system are resposonsible for managing the equipment inventory, adding and updating the equipment, processing returns, and checkouts, and processing returns. This system enforces borrowing limits, prevents invalid reservations, updates equipment availability, and generate notifications following successful reservations and checkouts.
+
+The purpose of our project was to develop a working application  while also applying the software engineering principles that were covered throughout the semester. 
+
+## 2. Project Requirements
+
+### Functional Requirements
+
+Our system was devoloped to adress the following functional requirements:
+
+- FR-1: User and role support.
+- FR-2: View user reservations and active checkouts.
+- FR-3: Maintain equipment information.
+- FR-4: Support equipment statuses.
+- FR-5: Allow authorized staff to add and update equipment.
+- FR-6: Search and filter equipment
+- FR-7: View equipment availability.
+- FR-8: Create equipment reservations.
+- FR-9: Prevent invalid reservations.
+- FR-10: Enforce confirgurable borrowing limits.
+- FR-11: Cancel eligible reservations. 
+- FR-12: Process equipment checkouts.
+- FR-13: Record checkouts and due dates.
+- FR-14: Process equipment returns. 
+- FR-15: Update equipment availability.
+- FR-16: Generate reservation and checkout notifications.
+- FR-17: Expose system operations through a REST API.
+
+## Non-Functional Requirements
+
+Our system was designed to support six non-functional requirements:
+
+- Maintainability: Business logic is seperated from controllers and data storage.
+- Testability: Service-layer functionality can be tested without a live database.
+- Modularity: Components have clear responsibilities and use interfaces
+- Usability:
+- Reliability:
+- Code Quality:
