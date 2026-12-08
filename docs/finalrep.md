@@ -62,3 +62,30 @@ ConcurrentHashMap | In-memory data storage.
 The application conatins 33 main java source files and four unit test classes. 
 
 ## 4. Software Architecture 
+
+Our application follows a layered software architecture that seperates responsibilities between controllers, services, repository interfaces, repository implmentations, and data storage.
+
+Our application uses base package 'com.campus.equipment'.
+
+Packages | Responsibility 
+----------------------------------------------
+model | Domain classes / enumerations
+exception | Custom exceptions
+config | Confirgurable borrowing limits
+controller | REST API endpoints 
+service | Business logic / notications 
+repository | Repository interfaces / implementations 
+
+System follows this architecture:
+
+Client / REST API -> Controller Layer -> Service Layer -> Repository Interfaces -> Repository Implementations -> In-Memory Storage
+
+Controller layer receives HTTP requests and can delegate operations in the service layer infrastructure. Service layer then performs validation and enforces business rules. Repository interfaces also seperate the service layer from concrete storage implmentations.
+
+Seperation in our system improves maintainability, modularity, and testability.
+
+![Architecture Diagram](diagrams/architecture_diagram.png)
+
+Additional architecture details are available in [Architecture and REST API Design](architecture-and-api.md).
+
+## 5. System Design and Design Decisions 
