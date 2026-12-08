@@ -41,6 +41,24 @@ Our system was designed to support six non-functional requirements:
 - Maintainability: Business logic is seperated from controllers and data storage.
 - Testability: Service-layer functionality can be tested without a live database.
 - Modularity: Components have clear responsibilities and use interfaces
-- Usability:
-- Reliability:
-- Code Quality:
+- Usability: REST API provides clear success and error messages.
+- Reliability: Invalid operations are rejected without leaving inconsistent records. 
+- Code Quality: The implementations uses enscapulation, meanining names for the system, and and oragnized packages withing our file.
+
+The complete requirements, product backlog, user stories, acceptance criteria, and BDD scenarios are documented in [Requirements and BDD](requirements-and-bdd.md).
+
+## Technologies Used
+Technology | Purpose 
+----------------------------------------------
+Java 21 | Programming Language 
+Spring Boot 3.5.0 | REST API and dependency injection
+JUnit 5 | Unit testing
+Mockito | Mocking dependencies 
+Maven | Dependency management and project builds
+JaCoco 0.8.13 | Measuring test coverage
+GitHub| Version control and team collaboration
+ConcurrentHashMap | In-memory data storage.
+
+The application conatins 33 main java source files and four unit test classes. 
+
+## 4. Software Architecture 
