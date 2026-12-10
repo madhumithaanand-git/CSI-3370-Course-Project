@@ -309,24 +309,19 @@ The complete generated coverage report is available in the [JaCoCo Coverage Repo
 The application can implement the major equipment reservation and check out operations, but there still remains several limitations in the current implementation.
 
 ### In-Memory Storage
-
-The implementations in repository use ConcurrentHashMap for storage of memory inside the application. When the application restarts, the data is lost. As of now, JPA (or SQL in the future) is used for the current storage implementation and we’re replacing, with the repository interfaces providing a function.
+- The implementations in repository use ConcurrentHashMap for storage of memory inside the application. When the application restarts, the data is lost. As of now, JPA (or SQL in the future) is used for the current storage implementation and we’re replacing, with the repository interfaces providing a function.
 
 ### Authentication
-
-There is no full login system or JWT authentication contained in this system. API requests for role and ownership validation are the only way to get user IDs and staff IDs passed. You cannot authenticate the caller’s identity with these checks alone.
+- There is no full login system or JWT authentication contained in this system. API requests for role and ownership validation are the only way to get user IDs and staff IDs passed. You cannot authenticate the caller’s identity with these checks alone.
 
 ### Notifications
-
-Instead of sending notifications through an actual email service, they are logged to the console.
+- Instead of sending notifications through an actual email service, they are logged to the console.
 
 ### User Interface
-
-There is no frontend web interface in this application. The system functionality is shown through REST API endpoints and JSON responses.
+- There is no frontend web interface in this application. The system functionality is shown through REST API endpoints and JSON responses.
 
 ### Automated Scheduling
-
-There are a few limitations in this system that provide opportunities for future development, such as that this system doesn’t automate overdue fees or reservation expiration scheduling.
+- There are a few limitations in this system that provide opportunities for future development, such as that this system doesn’t automate overdue fees or reservation expiration scheduling.
 
 ## 10. Lessons Learned
 
