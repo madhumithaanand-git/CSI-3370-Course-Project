@@ -224,6 +224,84 @@ The diagrams are available in the following files:
 The UML diagrams provide a reference for the implementation and help maintain consistency between the requirements, design, and Java code.
 
 ## 7. REST API Design
+The application exposes major system operations through REST API endpoints using Spring Boot.
 
+The system contains three main REST controllers.
 
+| Controller | Base Endpoint |
+|---|---|
+| EquipmentController | /api/equipment |
+| ReservationController | /api/reservations |
+| CheckoutController | /api/checkouts |
 
+EquipmentController handles equipment search, availability, and administration.
+
+ReservationController handles reservation operations and contains the nested ReservationRequest record.
+
+CheckoutController handles checkout and return operations and contains the nested CheckoutRequest record.
+
+The REST API uses consistent resource naming, appropriate HTTP methods, JSON request and response data, and query parameters such as `?type=...` and `?userId=...`.
+
+Equipment returns are handled through `PUT /api/checkouts/{id}/return`.
+
+### Exception Handling
+
+GlobalExceptionHandler uses the Spring Boot @RestControllerAdvice annotation to provide centralized exception handling.
+
+| Exception | HTTP Status |
+|---|---|
+| IllegalArgumentException | 400 Bad Request |
+| UnauthorizedActionException | 403 Forbidden |
+| ResourceNotFoundException | 404 Not Found |
+| InvalidOperationException | 409 Conflict |
+
+InvalidOperationException extends IllegalStateException.
+
+Error responses use a consistent JSON structure containing status, error, and message fields.
+
+The complete endpoint definitions and representative request and response examples are available in [Architecture and REST API Design](architecture-and-api.md).
+
+## 8. Unit Testing and Code Coverage
+
+### 8.1 Unit Testing
+
+The application uses JUnit 5 and Mockito to test domain classes and service-layer business logic.
+
+The tests follow the Arrange-Act-Assert structure and use Mockito methods such as when().thenReturn() and verify() to control dependency behavior and verify expected interactions.
+
+The four unit test classes are:
+
+- DomainModelTest
+- EquipmentServiceTest
+- ReservationServiceTest
+- CheckoutServiceTest
+
+The tests cover successful operations, unsuccessful operations, business-rule validation, and repository interactions without requiring a live database.
+
+The reported result of running `mvn test` was 33 passing tests out of 33.
+
+| Test Result | Total |
+|---|---:|
+| Total Tests | 33 |
+| Passed | 33 |
+| Failed | 0 |
+| Success Rate | 100% |
+
+### 8.2 JaCoCo Code Coverage
+
+JaCoCo 0.8.13 was used to measure code coverage. The project requires at least 80% coverage of the core business logic, particularly the service and domain classes.
+
+| Package | Instruction Coverage | Line Coverage | Branch Coverage |
+|---|---:|---:|---:|
+| model | 100% (318/318) | 100% (97/97) | 87.5% |
+| config | 100% (29/29) | 100% (11/11) | 100% |
+| exception | 100% (12/12) | 100% (6/6) | Not specified |
+| service | 97.1% (671/691) | 97.3% (144/148) | Not specified |
+
+The model and service packages exceed the required 80% instruction and line coverage threshold.
+
+The four uncovered service lines belong to ConsoleNotificationService because notification dependencies are mocked during service-layer testing.
+
+The complete generated coverage report is available in the [JaCoCo Coverage Report](jacoco-report/index.html).
+
+## 9. System Limitations
