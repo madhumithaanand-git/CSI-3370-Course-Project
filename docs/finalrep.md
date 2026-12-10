@@ -337,4 +337,10 @@ There are a few limitations in this system that provide opportunities for future
 - Unit testing with JUnit and Mockito showed how concrete repository implementations isn't needed for business rules to be verified.
 - The need for communication, version control, naming consistency and documentation vs implementation consistency was also reinforced by working as a group.
 
+## 11. Conclusion
 
+- Campus Equipment Reservation and Checkout System provides REST application for equipment reservation, checkouts, returns and inventory management.
+- Java, Spring Boot, layered architecture, repository interfaces, dependency injection and object oriented design principles are used in the application.
+- The 33 passing unit tests and JaCoCo coverage results show that the core business logic is above the required 80% instruction and line coverage threshold.
+- The application has limitations (persistent storage, authentication, notifications and user interface) but its modularity sets the stage for improvements in the future.
+- Overall, the project shows requirements, design, implementation and testing phases of are used throughout software development.
