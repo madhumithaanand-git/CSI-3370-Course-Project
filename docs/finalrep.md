@@ -95,9 +95,10 @@ The System contains an abstract User class with three subclasses:
 - Student
 - Faculty
 - Staff
+
 These classes represent UML generalization. Each user also contains a Role enumeration to support role based validation.
 
-  The remaining domain classes are:
+The remaining domain classes are:
 - Equipment
 - Reservation
 - Checkout
@@ -110,4 +111,94 @@ The System uses enumerations to represent equipment, reservations, and checkout 
 | CheckoutStatus | ACTIVE, RETURNED |
 
 These enumerations provide consistent state values throughout the application.
+
+### 5.2 Repository Interfaces
+
+Repository interfaces separate business logic from data storage.
+
+| Interface | Implementation |
+|---|---|
+| IUserRepository | DatabaseUserRepository |
+| IEquipmentRepository | DatabaseEquipmentRepository |
+| IReservationRepository | DatabaseReservationRepository |
+| ICheckoutRepository | DatabaseCheckoutRepository |
+| INotificationService | ConsoleNotificationService |
+
+The concrete implementations use UML interface realization relationships.
+
+The DatabaseUserRepository contains three seeded users:
+
+- Student: ID 1
+- Faculty: ID 2
+- Staff: ID 3
+
+The DatabaseEquipmentRepository contains seeded equipment with IDs 101 through 104.
+
+### 5.3 Dependency Injection and SOLID Principles
+
+The system uses constructor-based dependency injection in EquipmentService, ReservationService, and CheckoutService.
+
+Instead of creating concrete repository objects directly inside the service classes, services receive their dependencies through interfaces.
+
+This design supports the Dependency Inversion Principle by reducing coupling between the business logic and repository implementations.
+
+The system also applies the Single Responsibility Principle by separating controller, service, repository, and domain responsibilities.
+
+Separate repository interfaces support the Interface Segregation Principle by providing focused operations for each repository.
+
+The abstract User class and its subclasses support the Liskov Substitution Principle by allowing services to work with different user types through the shared User abstraction.
+
+These design decisions allow service-layer functionality to be tested independently using Mockito.
+
+### 5.4 Borrowing Limits
+
+The application uses RoleLimitConfig to load configurable borrowing limits from application.properties.
+
+| User Role | Maximum Active Reservations and Checkouts |
+|---|---:|
+| Student | 3 |
+| Faculty | 5 |
+
+The combined borrowing limit is calculated by adding a user's active reservations and active checkouts.
+
+New reservations and walk-in checkouts are rejected when the user reaches or exceeds the configured limit.
+
+When a user checks out equipment they have already reserved, the reservation is marked as COMPLETED. This prevents the same equipment from being counted twice against the borrowing limit.
+
+### 5.5 Equipment Loan Durations
+
+CheckoutService contains a private calculateDueDate method that determines the loan duration based on the equipment type.
+
+| Equipment Type | Loan Duration |
+|---|---|
+| Camera | 3 days |
+| Projector | 3 days |
+| Laptop | 14 days |
+| Other equipment | 7 days |
+
+The system records the checkout date and calculates the appropriate due date.
+
+### 5.6 Staff Authorization
+
+Only users with Role.STAFF are permitted to perform administrative equipment operations.
+
+These operations include:
+
+- Adding equipment.
+- Updating equipment.
+- Processing equipment checkouts.
+- Processing equipment returns.
+
+Unauthorized operations are rejected through service-layer validation.
+
+### 5.7 Notifications
+
+Successful reservations and checkouts generate notifications through INotificationService.
+
+ConsoleNotificationService implements this interface and logs notification messages to the console.
+
+The notification interface allows the notification implementation to be replaced in the future without changing the main service-layer logic.
+
+## 6. UML Diagrams
+
 
