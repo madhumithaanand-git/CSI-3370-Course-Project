@@ -201,4 +201,29 @@ The notification interface allows the notification implementation to be replaced
 
 ## 6. UML Diagrams
 
+The project includes UML diagrams that represent the structure and behavior of the application.
+
+| Diagram | Purpose |
+|---|---|
+| Use Case Diagram | Represents the actors and supported system operations |
+| Class Diagram | Represents classes, attributes, methods, interfaces, and relationships |
+| Reserve Equipment Sequence Diagram | Represents interactions during the reservation process |
+| Checkout Equipment Sequence Diagram | Represents interactions during the checkout process |
+| Checkout Activity Diagram | Represents checkout workflow and decision points |
+| Architecture Diagram | Represents the system layers and their responsibilities |
+
+The diagrams are available in the following files:
+
+- [Use Case Diagram](diagrams/use-case-diagram.png)
+- [Class Diagrams](diagrams/class-diagrams.pdf)
+- [Reserve Equipment Sequence Diagram](diagrams/sequence-reserve.png)
+- [Checkout Equipment Sequence Diagram](diagrams/sequence-checkout.png)
+- [Checkout Activity Diagram](diagrams/activity-checkout.png)
+- [Architecture Diagram](diagrams/architecture_diagram.png)
+
+The UML diagrams provide a reference for the implementation and help maintain consistency between the requirements, design, and Java code.
+
+## 7. REST API Design
+
+
 
