@@ -51,7 +51,7 @@ The complete requirements, product backlog, user stories, acceptance criteria, a
 
 | Technology | Purpose |
 |---|---|
-| Java 21 | Programming Language |
+| Java 17+ | Programming Language |
 | Spring Boot 3.5.0 | REST API and dependency injection |
 | JUnit 5 | Unit testing |
 | Mockito | Mocking dependencies |
@@ -296,8 +296,8 @@ JaCoCo 0.8.13 was used to measure code coverage. The project requires at least 8
 |---|---:|---:|---:|
 | model | 100% (318/318) | 100% (97/97) | 87.5% |
 | config | 100% (29/29) | 100% (11/11) | 100% |
-| exception | 100% (12/12) | 100% (6/6) | Not specified |
-| service | 97.1% (671/691) | 97.3% (144/148) | Not specified |
+| exception | 100% (12/12) | 100% (6/6) | N/A |
+| service | 97.1% (671/691) | 97.3% (144/148) | 78.8% |
 
 The model and service packages exceed the required 80% instruction and line coverage threshold.
 
@@ -310,7 +310,7 @@ The complete generated coverage report is available in the [JaCoCo Coverage Repo
 The application can implement the major equipment reservation and check out operations, but there still remains several limitations in the current implementation.
 
 ### In-Memory Storage
-- The implementations in repository use ConcurrentHashMap for storage of memory inside the application. When the application restarts, the data is lost. As of now, JPA (or SQL in the future) is used for the current storage implementation and we’re replacing, with the repository interfaces providing a function.
+- The repository implementations use `ConcurrentHashMap` for in-memory storage inside the application, so data is lost when the application restarts. Because the services depend on repository interfaces, the current in-memory storage can be replaced with JPA or a SQL database in the future without changing service-layer logic.
 
 ### Authentication
 - There is no full login system or JWT authentication contained in this system. API requests for role and ownership validation are the only way to get user IDs and staff IDs passed. You cannot authenticate the caller’s identity with these checks alone.
