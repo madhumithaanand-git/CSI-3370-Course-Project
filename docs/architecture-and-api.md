@@ -35,6 +35,8 @@ src/main/java/com/campus/equipment/
 ├── CampusEquipmentApplication.java
 ├── config/
 │   └── RoleLimitConfig.java
+├── exception/
+│   └── InvalidOperationException.java, ResourceNotFoundException.java, UnauthorizedActionException.java
 ├── model/
 │   ├── User.java, Student.java, Faculty.java, Staff.java
 │   ├── Equipment.java, Reservation.java, Checkout.java

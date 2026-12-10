@@ -4,7 +4,7 @@ This is a Campus Equipment Reservation and Checkout System built with Java and S
 
 ## Tech Stack and Prerequisites
 
-- Java 21+
+- Java 17+
 - Apache Maven 3.9+
 - Spring Boot 3.5.0 (Web)
 - JUnit 5 and Mockito
@@ -85,3 +85,4 @@ See [docs/architecture-and-api.md](docs/architecture-and-api.md) for the complet
   - [Activity Diagram: Equipment Checkout](docs/diagrams/activity-checkout.png)
   - [Layered Architecture Diagram](docs/diagrams/architecture_diagram.png)
 - **Unit Test Coverage (JaCoCo):** [docs/jacoco-report/index.html](docs/jacoco-report/index.html) (33 tests passing; 97.1% instruction / 97.3% line coverage on `service`, 100% on `model`, `config`, and `exception`)
+- **Final Project Report:** [docs/finalrep.md](docs/finalrep.md)
