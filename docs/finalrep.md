@@ -305,3 +305,36 @@ The four uncovered service lines belong to ConsoleNotificationService because no
 The complete generated coverage report is available in the [JaCoCo Coverage Report](jacoco-report/index.html).
 
 ## 9. System Limitations
+
+The application can implement the major equipment reservation and check out operations, but there still remains several limitations in the current implementation.
+
+### In-Memory Storage
+
+The implementations in repository use ConcurrentHashMap for storage of memory inside the application. When the application restarts, the data is lost. As of now, JPA (or SQL in the future) is used for the current storage implementation and we’re replacing, with the repository interfaces providing a function.
+
+### Authentication
+
+There is no full login system or JWT authentication contained in this system. API requests for role and ownership validation are the only way to get user IDs and staff IDs passed. You cannot authenticate the caller’s identity with these checks alone.
+
+### Notifications
+
+Instead of sending notifications through an actual email service, they are logged to the console.
+
+### User Interface
+
+There is no frontend web interface in this application. The system functionality is shown through REST API endpoints and JSON responses.
+
+### Automated Scheduling
+
+There are a few limitations in this system that provide opportunities for future development, such as that this system doesn’t automate overdue fees or reservation expiration scheduling.
+
+## 10. Lessons Learned
+
+- In this project, our group used software engineering principles to complete these applications. These principles include design implementation and testing the application.
+- We showed the importance of creating clear requirements before beginning implementation through this project. What assisted our group in defining the expected behavior of the system were the user stories, acceptance criteria and BDDD scenarios.
+- With the help of UML diagrams, our group was able to present the responsibilities and relationships between classes before we began our development.
+- Layered architecture and constructor-based dependency injection showed how separating responsibilities and reducing coupling can make code more maintainable and testable.
+- Unit testing with JUnit and Mockito showed how concrete repository implementations isn't needed for business rules to be verified.
+- The need for communication, version control, naming consistency and documentation vs implementation consistency was also reinforced by working as a group.
+
+
