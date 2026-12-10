@@ -1,12 +1,12 @@
 # Campus Equipment Reservation and Checkout System - Michael, Alan, Madhumita, Maylad
-## CSI 3370 - Software Engineeering and Practice
+## CSI 3370 - Software Engineering and Practice
 ### Final Project Report - Fall 2026
 
 ## 1. Project Overview
 
-The Campus Equipment Reservation and Checkout System was devoloped to make or simplify the the processs of reserving, borrowing, and returning college equipment. The system can allow students and faculty to search equipment, view equipment, and view their curreent reservations and active checkouts.
+The Campus Equipment Reservation and Checkout System was developed to simplify the process of reserving, borrowing, and returning college equipment. The system allows students and faculty to search equipment, view equipment availability, make and cancel reservations, and view their current reservations and active checkouts.
 
-Staff members in the system are resposonsible for managing the equipment inventory, adding and updating the equipment, processing returns, and checkouts, and processing returns. This system enforces borrowing limits, prevents invalid reservations, updates equipment availability, and generate notifications following successful reservations and checkouts.
+Staff members in the system are responsible for managing the equipment inventory, adding and updating equipment, processing checkouts, and processing returns. This system enforces borrowing limits, prevents invalid reservations, updates equipment availability, and generates notifications following successful reservations and checkouts.
 
 The purpose of our project was to develop a working application while also applying the software engineering principles that were covered throughout the semester. 
 
@@ -14,18 +14,18 @@ The purpose of our project was to develop a working application while also apply
 
 ### Functional Requirements
 
-Our system was devoloped to adress the following functional requirements:
+Our system was developed to address the following functional requirements:
 
 - FR-1: User and role support.
 - FR-2: View user reservations and active checkouts.
 - FR-3: Maintain equipment information.
 - FR-4: Support equipment statuses.
 - FR-5: Allow authorized staff to add and update equipment.
-- FR-6: Search and filter equipment
+- FR-6: Search and filter equipment.
 - FR-7: View equipment availability.
 - FR-8: Create equipment reservations.
 - FR-9: Prevent invalid reservations.
-- FR-10: Enforce confirgurable borrowing limits.
+- FR-10: Enforce configurable borrowing limits.
 - FR-11: Cancel eligible reservations. 
 - FR-12: Process equipment checkouts.
 - FR-13: Record checkouts and due dates.
@@ -34,55 +34,56 @@ Our system was devoloped to adress the following functional requirements:
 - FR-16: Generate reservation and checkout notifications.
 - FR-17: Expose system operations through a REST API.
 
-## Non-Functional Requirements
+### Non-Functional Requirements
 
 Our system was designed to support six non-functional requirements:
 
-- Maintainability: Business logic is seperated from controllers and data storage.
+- Maintainability: Business logic is separated from controllers and data storage.
 - Testability: Service-layer functionality can be tested without a live database.
-- Modularity: Components have clear responsibilities and use interfaces
+- Modularity: Components have clear responsibilities and use interfaces.
 - Usability: REST API provides clear success and error messages.
-- Reliability: Invalid operations are rejected without leaving inconsistent records. 
-- Code Quality: The implementations uses enscapulation, meanining names for the system, and and oragnized packages withing our file.
+- Reliability: Invalid operations are rejected without leaving inconsistent records.
+- Code Quality: The implementation uses encapsulation, meaningful names for the system, and organized packages within the project.
 
 The complete requirements, product backlog, user stories, acceptance criteria, and BDD scenarios are documented in [Requirements and BDD](requirements-and-bdd.md).
 
 ## 3. Technologies Used
-Technology | Purpose 
-----------------------------------------------
-Java 21 | Programming Language 
-Spring Boot 3.5.0 | REST API and dependency injection
-JUnit 5 | Unit testing
-Mockito | Mocking dependencies 
-Maven | Dependency management and project builds
-JaCoco 0.8.13 | Measuring test coverage
-GitHub| Version control and team collaboration
-ConcurrentHashMap | In-memory data storage.
 
-The application conatins 33 main java source files and four unit test classes. 
+| Technology | Purpose |
+|---|---|
+| Java 21 | Programming Language |
+| Spring Boot 3.5.0 | REST API and dependency injection |
+| JUnit 5 | Unit testing |
+| Mockito | Mocking dependencies |
+| Maven | Dependency management and project builds |
+| JaCoCo 0.8.13 | Measuring test coverage |
+| GitHub | Version control and team collaboration |
+| ConcurrentHashMap | In-memory data storage |
 
-## 4. Software Architecture 
+The application contains 33 main Java source files and four unit test classes.
 
-Our application follows a layered software architecture that seperates responsibilities between controllers, services, repository interfaces, repository implmentations, and data storage.
+## 4. Software Architecture
 
-Our application uses base package 'com.campus.equipment'.
+Our application follows a layered software architecture that separates responsibilities between controllers, services, repository interfaces, repository implementations, and data storage.
 
-Packages | Responsibility 
-----------------------------------------------
-model | Domain classes / enumerations
-exception | Custom exceptions
-config | Confirgurable borrowing limits
-controller | REST API endpoints 
-service | Business logic / notications 
-repository | Repository interfaces / implementations 
+Our application uses base package `com.campus.equipment`.
 
-System follows this architecture:
+| Package | Responsibility |
+|---|---|
+| model | Domain classes / enumerations |
+| exception | Custom exceptions |
+| config | Configurable borrowing limits |
+| controller | REST API endpoints |
+| service | Business logic / notifications |
+| repository | Repository interfaces / implementations |
 
-Client / REST API -> Controller Layer -> Service Layer -> Repository Interfaces -> Repository Implementations -> In-Memory Storage
+The system follows this architecture:
 
-Controller layer receives HTTP requests and can delegate operations in the service layer infrastructure. Service layer then performs validation and enforces business rules. Repository interfaces also seperate the service layer from concrete storage implmentations.
+`Client / REST API -> Controller Layer -> Service Layer -> Repository Interfaces -> Repository Implementations -> In-Memory Storage`
 
-Seperation in our system improves maintainability, modularity, and testability.
+The controller layer receives HTTP requests and delegates operations to the service layer. The service layer performs validation and enforces business rules. Repository interfaces also separate the service layer from concrete storage implementations.
+
+Separation in our system improves maintainability, modularity, and testability.
 
 ![Architecture Diagram](diagrams/architecture_diagram.png)
 
@@ -325,17 +326,17 @@ The application can implement the major equipment reservation and check out oper
 
 ## 10. Lessons Learned
 
-- In this project, our group used software engineering principles to complete these applications. These principles include design implementation and testing the application.
-- We showed the importance of creating clear requirements before beginning implementation through this project. What assisted our group in defining the expected behavior of the system were the user stories, acceptance criteria and BDDD scenarios.
+- In this project, our group used software engineering principles to complete the application, including design, implementation, and testing.
+- We showed the importance of creating clear requirements before beginning implementation through this project. What assisted our group in defining the expected behavior of the system were the user stories, acceptance criteria, and BDD scenarios.
 - With the help of UML diagrams, our group was able to present the responsibilities and relationships between classes before we began our development.
 - Layered architecture and constructor-based dependency injection showed how separating responsibilities and reducing coupling can make code more maintainable and testable.
-- Unit testing with JUnit and Mockito showed how concrete repository implementations isn't needed for business rules to be verified.
-- The need for communication, version control, naming consistency and documentation vs implementation consistency was also reinforced by working as a group.
+- Unit testing with JUnit and Mockito showed how concrete repository implementations aren't needed for business rules to be verified.
+- The need for communication, version control, naming consistency, and documentation vs. implementation consistency was also reinforced by working as a group.
 
 ## 11. Conclusion
 
-- Campus Equipment Reservation and Checkout System provides REST application for equipment reservation, checkouts, returns and inventory management.
-- Java, Spring Boot, layered architecture, repository interfaces, dependency injection and object oriented design principles are used in the application.
+- The Campus Equipment Reservation and Checkout System provides a REST application for equipment reservations, checkouts, returns, and inventory management.
+- Java, Spring Boot, layered architecture, repository interfaces, dependency injection, and object-oriented design principles are used in the application.
 - The 33 passing unit tests and JaCoCo coverage results show that the core business logic is above the required 80% instruction and line coverage threshold.
-- The application has limitations (persistent storage, authentication, notifications and user interface) but its modularity sets the stage for improvements in the future.
-- Overall, the project shows requirements, design, implementation and testing phases of are used throughout software development.
+- The application has limitations (persistent storage, authentication, notifications, and user interface), but its modularity sets the stage for improvements in the future.
+- Overall, the project shows how the requirements, design, implementation, and testing phases are used throughout software development.
