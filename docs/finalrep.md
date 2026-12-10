@@ -8,7 +8,7 @@ The Campus Equipment Reservation and Checkout System was devoloped to make or si
 
 Staff members in the system are resposonsible for managing the equipment inventory, adding and updating the equipment, processing returns, and checkouts, and processing returns. This system enforces borrowing limits, prevents invalid reservations, updates equipment availability, and generate notifications following successful reservations and checkouts.
 
-The purpose of our project was to develop a working application  while also applying the software engineering principles that were covered throughout the semester. 
+The purpose of our project was to develop a working application while also applying the software engineering principles that were covered throughout the semester. 
 
 ## 2. Project Requirements
 
@@ -89,3 +89,25 @@ Seperation in our system improves maintainability, modularity, and testability.
 Additional architecture details are available in [Architecture and REST API Design](architecture-and-api.md).
 
 ## 5. System Design and Design Decisions 
+
+### 5.1 Domain Model
+The System contains an abstract User class with three subclasses:
+- Student
+- Faculty
+- Staff
+These classes represent UML generalization. Each user also contains a Role enumeration to support role based validation.
+
+  The remaining domain classes are:
+- Equipment
+- Reservation
+- Checkout
+
+The System uses enumerations to represent equipment, reservations, and checkout statuses.
+| Enumeration | Values |
+|---|---|
+| EquipmentStatus | AVAILABLE, RESERVED, CHECKED_OUT, MAINTENANCE |
+| ReservationStatus | ACTIVE, CANCELLED, COMPLETED |
+| CheckoutStatus | ACTIVE, RETURNED |
+
+These enumerations provide consistent state values throughout the application.
+
